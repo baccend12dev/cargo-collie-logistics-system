@@ -236,9 +236,28 @@ class CollieController extends Controller
             return response()->json(['success' => true, 'items' => []]);
         }
 
+        return response()->json($this->packingListData($noPl, $tglCol));
+    }
+
+    public function printPackingList(Request $request)
+    {
+        $params = $request->validate([
+            'no_pl' => 'required|string',
+            'tgl_col' => 'nullable|date_format:Y-m-d',
+        ]);
+        $data = $this->packingListData($params['no_pl'], $params['tgl_col'] ?? null, true);
+        abort_if($data['items']->isEmpty(), 404, 'Packing list tidak ditemukan.');
+
+        return view('collie.print', $data);
+    }
+
+    private function packingListData($noPl, $tglCol, bool $matchEmptyDate = false): array
+    {
         $query = CollieSppb::where('no_pl', $noPl);
         if (!empty($tglCol)) {
             $query->whereDate('tgl_col', $tglCol);
+        } elseif ($matchEmptyDate) {
+            $query->whereNull('tgl_col');
         }
 
         $items = $query->orderBy('id', 'asc')->get();
@@ -267,7 +286,7 @@ class CollieController extends Controller
             }
         }
 
-        return response()->json([
+        return [
             'success'     => true,
             'no_pl'       => $noPl,
             'tgl_col'     => $tglCol,
@@ -298,7 +317,7 @@ class CollieController extends Controller
                     'customer_name' => $c->customer_name ?? '',
                 ];
             })
-        ]);
+        ];
     }
 
     /**

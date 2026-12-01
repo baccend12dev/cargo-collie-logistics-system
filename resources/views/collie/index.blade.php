@@ -490,72 +490,6 @@
 </div>
 
 <!-- ============================================================== -->
-<!-- PREVIEW PRINT MODAL (FORMAT FM.LG.C-P.001.001.01)              -->
-<!-- ============================================================== -->
-<div id="modal-print-preview" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-2xl border border-slate-300 w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden">
-        
-        <div class="px-5 py-3.5 bg-slate-800 text-white flex items-center justify-between">
-            <div class="flex items-center space-x-2">
-                <i class="fa-solid fa-print text-sky-400"></i>
-                <span class="font-bold text-sm">Preview Dokumen Packing List (FM.LG.C-P.001.001.01)</span>
-            </div>
-            <button onclick="closePrintPreview()" class="text-slate-400 hover:text-white font-bold text-lg">&times;</button>
-        </div>
-
-        <div class="p-8 overflow-y-auto flex-1 font-serif text-slate-900 bg-white" id="printable-area">
-            <div class="flex justify-between items-start border-b-2 border-slate-900 pb-3 mb-4">
-                <div>
-                    <h2 class="font-bold text-base tracking-wider uppercase">PT. OTTO PHARMACEUTICAL INDUSTRIES LTD</h2>
-                    <h3 class="font-semibold text-sm tracking-widest uppercase">BANDUNG</h3>
-                </div>
-                <div class="text-right">
-                    <span class="text-xs font-mono font-semibold">FM.LG.C-P.001.001.01</span>
-                </div>
-            </div>
-
-            <div class="text-center my-4">
-                <h1 class="text-lg font-black tracking-widest uppercase">PACKING LIST</h1>
-                <p class="text-xs font-bold mt-1">001/PL</p>
-                <p class="text-xs">Cabang: <strong>JAKARTA</strong> &bull; Tanggal: <strong>{{ date('d-m-Y') }}</strong></p>
-            </div>
-
-            <table class="w-full text-xs border border-slate-900 mb-6">
-                <thead class="bg-slate-100 font-bold border-b border-slate-900">
-                    <tr>
-                        <th class="p-2 border-r border-slate-900 text-left">No. Collie</th>
-                        <th class="p-2 border-r border-slate-900 text-left">Kode</th>
-                        <th class="p-2 border-r border-slate-900 text-right">Qty (Box)</th>
-                        <th class="p-2 border-r border-slate-900 text-center">Perhitungan (Qty1 X Qty2)</th>
-                        <th class="p-2 text-right">Berat (KG)</th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-slate-300">
-                    @foreach($collies->take(6) as $c)
-                    <tr>
-                        <td class="p-2 border-r border-slate-900 font-mono font-bold">{{ $c->no_col }}</td>
-                        <td class="p-2 border-r border-slate-900 font-mono">{{ $c->code }}</td>
-                        <td class="p-2 border-r border-slate-900 text-right font-mono font-bold">{{ number_format($c->qty ?? 0) }}</td>
-                        <td class="p-2 border-r border-slate-900 text-center font-mono">{{ $c->qty1 }} X {{ $c->qty2 }} =</td>
-                        <td class="p-2 text-right font-mono font-bold">{{ number_format($c->qtyr ?? 0, 1) }}</td>
-                    </tr>
-                    @endforeach
-                </tbody>
-            </table>
-        </div>
-
-        <div class="px-5 py-3 bg-slate-100 border-t border-slate-200 flex justify-end space-x-2">
-            <button onclick="closePrintPreview()" class="px-4 py-2 bg-slate-600 text-white text-xs font-bold rounded-lg">Tutup</button>
-            <button onclick="window.print()" class="px-4 py-2 bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold rounded-lg flex items-center space-x-1">
-                <i class="fa-solid fa-print"></i>
-                <span>Cetak Dokumen</span>
-            </button>
-        </div>
-
-    </div>
-</div>
-
-<!-- ============================================================== -->
 <!-- MODAL INLINE GRID EDIT COLLIE (PERSIS VB6 edit collie.png)      -->
 <!-- ============================================================== -->
 <div id="modal-edit-grid-collie" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4 overflow-hidden">
@@ -706,11 +640,15 @@
     }
 
     function openPrintPreview() {
-        document.getElementById('modal-print-preview').classList.remove('hidden');
-    }
-
-    function closePrintPreview() {
-        document.getElementById('modal-print-preview').classList.add('hidden');
+        const row = selectedCollieRow || document.querySelector('.collie-main-row');
+        if (!row) {
+            alert('Belum ada packing list untuk dicetak.');
+            return;
+        }
+        const url = new URL(@json(route('collie.print')));
+        url.searchParams.set('no_pl', row.dataset.noPl);
+        url.searchParams.set('tgl_col', row.dataset.tglCol);
+        window.open(url, '_blank', 'noopener');
     }
 
     // Dipanggil saat input Qty1 berubah di modal

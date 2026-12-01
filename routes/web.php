@@ -40,6 +40,7 @@ Route::middleware('auth')->group(function () {
 
     // Modul Collie
     Route::get('/collie', [CollieController::class, 'index'])->name('collie.index');
+    Route::get('/collie/print', [CollieController::class, 'printPackingList'])->name('collie.print');
     Route::post('/collie', [CollieController::class, 'store'])->name('collie.store');
     Route::post('/collie/batch-update', [CollieController::class, 'batchUpdate'])->name('collie.batch-update');
     Route::delete('/collie/{id}', [CollieController::class, 'destroy'])->name('collie.destroy');
