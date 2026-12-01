@@ -63,6 +63,42 @@
             border-color: transparent !important;
         }
 
+        /* Posisi blanko dari area cetak A2:F36 pada skala Excel 87%. */
+        body.mode-blanko .header-section {
+            /* Baris 15 mulai 64,45 mm dari atas, termasuk padding halaman 5 mm. */
+            flex: 0 0 calc(64.45mm - 5mm);
+            margin-bottom: 0;
+        }
+
+        body.mode-blanko .info-grid {
+            position: absolute;
+            top: 32.23mm; /* Baris 8: nomor SPPB dan tanggal */
+        }
+
+        body.mode-blanko .info-row {
+            min-height: 4.60mm; /* Satu baris Excel 15 pt pada skala 87%. */
+            margin-bottom: 0;
+        }
+
+        body.mode-blanko .info-grid > div:last-child .info-row:first-child {
+            min-height: 18.42mm; /* Dari tanggal (baris 8) ke Via (baris 12). */
+        }
+
+        body.mode-blanko .page-indicator,
+        body.mode-blanko .table-container {
+            margin-top: 0;
+        }
+
+        body.mode-blanko .sm-table th {
+            height: 6.45mm; /* Judul dan sela (baris 15–16) sebelum SM pertama. */
+        }
+
+        body.mode-blanko .sm-table td {
+            height: 4.60mm;
+            max-height: none;
+            padding-block: 0;
+        }
+
         /* Mode HVS: Cetak Penuh Semua Garis & Kop */
         body.mode-hvs .template-static {
             visibility: visible !important;
