@@ -6,10 +6,10 @@
     <title>Cetak SPPB - {{ $header->no_sppb ?? $no_pl }}</title>
     <style>
         /* ============================================================== */
-        /* 1. UKURAN KERTAS CUSTOM 16cm x 20cm (160mm x 200mm)            */
+        /* 1. UKURAN AREA BLANKO   16cm x 20cm (160mm x 200mm)            */
         /* ============================================================== */
         @page {
-            size: 160mm 200mm;
+            size: auto; /* Ukuran kertas mengikuti pilihan di dialog cetak. */
             margin: 0; /* Margin 0 agar koordinat posisi presisi dengan blanko */
         }
 
@@ -35,20 +35,14 @@
             height: 200mm;
             max-height: 200mm;
             margin: 0 auto 20px auto;
-            padding: 5mm 6mm 5mm 6mm;
+            padding: 7mm 6mm 5mm;
             background: #fff;
             position: relative;
             box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
-            page-break-after: always;
             overflow: hidden;
             display: flex;
             flex-direction: column;
-            justify-content: space-between;
-        }
-
-        .sppb-page:last-child {
-            page-break-after: auto;
-            margin-bottom: 0;
+            justify-content: flex-start;
         }
 
         /* ============================================================== */
@@ -65,14 +59,14 @@
 
         /* Posisi blanko dari area cetak A2:F36 pada skala Excel 87%. */
         body.mode-blanko .header-section {
-            /* Baris 15 mulai 64,45 mm dari atas, termasuk padding halaman 5 mm. */
-            flex: 0 0 calc(64.45mm - 5mm);
+            /* Baris 15 mulai 66,45 mm dari atas, termasuk padding halaman 7 mm. */
+            flex: 0 0 calc(66.45mm - 7mm);
             margin-bottom: 0;
         }
 
         body.mode-blanko .info-grid {
             position: absolute;
-            top: 32.23mm; /* Baris 8: nomor SPPB dan tanggal */
+            top: 34.23mm; /* Baris 8: nomor SPPB dan tanggal */
         }
 
         body.mode-blanko .info-row {
@@ -103,31 +97,48 @@
         body.mode-hvs .template-static {
             visibility: visible !important;
         }
-        body.mode-hvs .table-bordered th,
-        body.mode-hvs .table-bordered td {
-            border: 1px solid #000 !important;
+        body.mode-hvs .header-section {
+            min-height: calc(66.45mm - 7mm);
+        }
+
+        body.mode-hvs .sm-table tbody tr:first-child td {
+            border-top: 1px solid #000;
         }
 
         /* ============================================================== */
         /* 3. SUSUNAN HEADER DOKUMEN                                      */
         /* ============================================================== */
         .header-section {
-            margin-bottom: 2mm;
+            flex-shrink: 0;
         }
 
         .company-kop {
-            font-size: 8.5pt;
+            font-size: 10.5pt;
+            font-style: italic;
             font-weight: bold;
             line-height: 1.2;
             text-transform: uppercase;
         }
 
+        .company-kop div:last-child {
+            letter-spacing: .6mm;
+            text-decoration: underline;
+        }
+
+        .form-code {
+            position: absolute;
+            top: 7mm;
+            right: 6mm;
+            font-size: 8pt;
+        }
+
         .doc-title {
             text-align: center;
-            font-size: 11pt;
+            font-size: 13pt;
             font-weight: bold;
             text-decoration: underline;
-            margin: 1.5mm 0 2mm 0;
+            margin: 5mm 0 2lh;
+            line-height: 1.05;
             letter-spacing: 0.5px;
         }
 
@@ -178,9 +189,8 @@
         /* 4. TABEL SURAT MUAT (TOTAL 14 BARIS SESUAI EXCEL TEMPLATE)     */
         /* ============================================================== */
         .table-container {
-            flex: 1;
-            margin-top: 1mm;
-            margin-bottom: 2mm;
+            flex: none;
+            margin: 0;
         }
 
         table.sm-table {
@@ -188,11 +198,12 @@
             border-collapse: collapse;
             table-layout: fixed;
             font-size: 9pt;
+            line-height: 1;
         }
 
         table.sm-table th {
             height: 6mm;
-            padding: 1mm 1.5mm;
+            padding: 0 .5mm;
             text-align: center;
             font-weight: bold;
             background: #fff;
@@ -202,7 +213,7 @@
         table.sm-table td {
             height: 5.2mm; /* Tinggi presisi baris tabel */
             max-height: 5.2mm;
-            padding: 0.6mm 1.5mm;
+            padding: 0 1mm;
             vertical-align: middle;
             border-left: 1px solid #000;
             border-right: 1px solid #000;
@@ -212,7 +223,7 @@
         }
 
         /* Baris Catatan Khusus di bawah list No SM */
-        .note-row td {
+        table.sm-table .note-row td {
             height: auto;
             min-height: 5.2mm;
             padding: 0.8mm 1.5mm;
@@ -264,7 +275,7 @@
         /* ============================================================== */
         .bottom-section {
             font-size: 8.5pt;
-            margin-top: 1mm;
+            margin-top: 3mm;
         }
 
         .signatures-grid {
@@ -276,8 +287,8 @@
 
         .sig-col-title {
             font-weight: bold;
-            font-size: 9pt;
-            margin-bottom: 9mm; /* Ruang tanda tangan / cap */
+            font-size: 10pt;
+            margin-bottom: 13mm; /* Ruang tanda tangan / cap */
         }
 
         .sig-content {
@@ -357,6 +368,9 @@
         /* 7. ATURAN CETAK (@media print)                                 */
         /* ============================================================== */
         @media print {
+            .sppb-page + .sppb-page {
+                break-before: page;
+            }
             body {
                 background: none !important;
                 padding: 0 !important;
@@ -371,7 +385,7 @@
                 width: 160mm !important;
                 height: 200mm !important;
                 max-height: 200mm !important;
-                padding: 5mm 6mm 5mm 6mm !important;
+                padding: 7mm 6mm 5mm !important;
             }
         }
     </style>
@@ -383,7 +397,7 @@
         <div style="display: flex; align-items: center; gap: 8px;">
             <span style="font-weight: bold; color: #38bdf8;">🖨️ Cetak SPPB</span>
             <span style="color: #64748b;">|</span>
-            <span>Ukuran: <strong>16 x 20 cm</strong> (Max 10 Baris/Lembar)</span>
+            <span>Area blanko: <strong>16 x 20 cm</strong> (Max 10 Baris/Lembar)</span>
         </div>
 
         <div style="display: flex; align-items: center; gap: 10px;">
@@ -429,8 +443,6 @@
         $smCount = $pageItems->count();
         $isLastPage = ($pageIndex + 1 === $totalPages);
         $hasNote = ($isLastPage && !empty(trim($header->cat ?? '')));
-        $noteSlots = $hasNote ? 1 : 0;
-        $emptyRowsCount = max(0, $totalTableSlots - $smCount - $noteSlots);
     @endphp
 
     <!-- ============================================================== -->
@@ -440,6 +452,7 @@
 
         <!-- HEADER SECTION -->
         <div class="header-section">
+            <span class="form-code template-static">FM.LG.C-P.001.003.00</span>
             <div class="company-kop template-static">
                 <div>PT. OTTO PHARMACEUTICAL INDUSTRIES</div>
                 <div>JL. DR. SETIABUDI Km. 12,1</div>
@@ -507,9 +520,8 @@
                     @foreach($pageItems as $sm)
                     @php 
                         $isDocFirstRow = ($globalRowIndex === 1);
-                        $isTableRowLast = (!$hasNote && $emptyRowsCount === 0 && $loop->last);
                     @endphp
-                    <tr class="{{ $isTableRowLast ? 'last-row' : '' }}">
+                    <tr>
                         <td class="col-no">{{ $globalRowIndex }}</td>
                         <td class="col-sm">{{ $sm['no_sm'] }}</td>
                         <td class="col-tgl">{{ $sm['tgl_sm'] }}</td>
@@ -529,35 +541,27 @@
                     @php $globalRowIndex++; @endphp
                     @endforeach
 
-                    <!-- 2. Baris Catatan (Tepat di bawah list No. SM, menimpa kolom ke samping sesuai gambar template) -->
-                    @if($hasNote)
-                    @php 
-                        $isNoteLastRow = ($emptyRowsCount === 0);
-                        $formattedNote = trim($header->cat);
-                        if (!str_starts_with($formattedNote, '*')) {
-                            $formattedNote = '* ' . $formattedNote;
-                        }
-                    @endphp
-                    <tr class="note-row {{ $isNoteLastRow ? 'last-row' : '' }}">
-                        <td class="col-no">&nbsp;</td>
-                        <td colspan="4" class="col-note-cell">
-                            {!! nl2br(e($formattedNote)) !!}
-                        </td>
-                    </tr>
-                    @endif
-
-                    <!-- 3. Baris Kosong Pelengkap (Agar Tinggi Tabel Konsisten Pas 14 Baris Sesuai Garis Template) -->
-                    @for($i = 0; $i < $emptyRowsCount; $i++)
-                    @php 
-                        $isLastEmptyRow = ($i === $emptyRowsCount - 1);
-                    @endphp
-                    <tr class="empty-row {{ $isLastEmptyRow ? 'last-row' : '' }}">
-                        <td class="col-no">&nbsp;</td>
-                        <td class="col-sm">&nbsp;</td>
-                        <td class="col-tgl">&nbsp;</td>
-                        <td class="col-qty">&nbsp;</td>
-                        <td class="col-berat">&nbsp;</td>
-                    </tr>
+                    @for($slot = $smCount + 1; $slot <= $totalTableSlots; $slot++)
+                        @if($hasNote && $slot === 13)
+                            @php
+                                $formattedNote = trim($header->cat);
+                                if (!str_starts_with($formattedNote, '*')) {
+                                    $formattedNote = '* ' . $formattedNote;
+                                }
+                            @endphp
+                            <tr class="note-row">
+                                <td class="col-no">&nbsp;</td>
+                                <td colspan="4" class="col-note-cell">{!! nl2br(e($formattedNote)) !!}</td>
+                            </tr>
+                        @else
+                            <tr class="empty-row {{ $slot === $totalTableSlots ? 'last-row' : '' }}">
+                                <td class="col-no">&nbsp;</td>
+                                <td class="col-sm">&nbsp;</td>
+                                <td class="col-tgl">&nbsp;</td>
+                                <td class="col-qty">&nbsp;</td>
+                                <td class="col-berat">&nbsp;</td>
+                            </tr>
+                        @endif
                     @endfor
                 </tbody>
             </table>
