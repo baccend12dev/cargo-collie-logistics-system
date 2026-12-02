@@ -57,51 +57,12 @@
             border-color: transparent !important;
         }
 
-        /* Posisi blanko dari area cetak A2:F36 pada skala Excel 87%. */
-        body.mode-blanko .header-section {
-            /* Baris 15 mulai 66,45 mm dari atas, termasuk padding halaman 7 mm. */
-            flex: 0 0 calc(66.45mm - 7mm);
-            margin-bottom: 0;
-        }
-
-        body.mode-blanko .info-grid {
-            position: absolute;
-            top: 34.23mm; /* Baris 8: nomor SPPB dan tanggal */
-        }
-
-        body.mode-blanko .info-row {
-            min-height: 4.60mm; /* Satu baris Excel 15 pt pada skala 87%. */
-            margin-bottom: 0;
-        }
-
-        body.mode-blanko .info-grid > div:last-child .info-row:first-child {
-            min-height: 18.42mm; /* Dari tanggal (baris 8) ke Via (baris 12). */
-        }
-
-        body.mode-blanko .page-indicator,
-        body.mode-blanko .table-container {
-            margin-top: 0;
-        }
-
-        body.mode-blanko .sm-table th {
-            height: 6.45mm; /* Judul dan sela (baris 15–16) sebelum SM pertama. */
-        }
-
-        body.mode-blanko .sm-table td {
-            height: 4.60mm;
-            max-height: none;
-            padding-block: 0;
-        }
-
         /* Mode HVS: Cetak Penuh Semua Garis & Kop */
         body.mode-hvs .template-static {
             visibility: visible !important;
         }
-        body.mode-hvs .header-section {
-            min-height: calc(66.45mm - 7mm);
-        }
 
-        body.mode-hvs .sm-table tbody tr:first-child td {
+        .sm-table tbody tr:first-child td {
             border-top: 1px solid #000;
         }
 
@@ -109,6 +70,7 @@
         /* 3. SUSUNAN HEADER DOKUMEN                                      */
         /* ============================================================== */
         .header-section {
+            min-height: calc(66.45mm - 7mm);
             flex-shrink: 0;
         }
 
@@ -186,11 +148,11 @@
         }
 
         /* ============================================================== */
-        /* 4. TABEL SURAT MUAT (TOTAL 14 BARIS SESUAI EXCEL TEMPLATE)     */
+        /* 4. TABEL SURAT MUAT (15 BARIS ISI)     */
         /* ============================================================== */
         .table-container {
             flex: none;
-            margin: 0;
+            margin: 5.2mm 0 0;
         }
 
         table.sm-table {
@@ -419,8 +381,8 @@
 
     @php
         $itemsPerPage = 10;
-        // Total baris slot fisik pada template tabel (baris 17 s/d 30 di template Excel = 14 baris)
-        $totalTableSlots = 14;
+        // Jumlah baris isi per lembar, termasuk baris kosong dan catatan.
+        $totalTableSlots = 15;
 
         // Jika list SM kosong, buat 1 halaman kosong agar blanko tetap terisi
         $pages = $smList->isNotEmpty() ? $smList->chunk($itemsPerPage) : collect([collect([])]);
@@ -503,7 +465,7 @@
             </div>
         </div>
 
-        <!-- TABEL RINCIAN (FIXED 14 BARIS TOTAL SESUAI EXCEL) -->
+        <!-- TABEL RINCIAN (15 BARIS ISI) -->
         <div class="table-container">
             <table class="sm-table table-bordered">
                 <thead>
