@@ -5,32 +5,62 @@
     <title>Packing List {{ $no_pl }}</title>
     <style>
         @page {
-            size: auto; /* Ikuti ukuran kertas di dialog cetak. */
-            margin: 6mm 5mm 10mm;
-            @bottom-left { content: "{{ now()->format('d/m/Y') }}"; font: 7pt "Times New Roman", serif; }
-            @bottom-right { content: "Halaman " counter(page); font: 7pt "Times New Roman", serif; }
+            size: letter portrait;
+            margin: 8mm 8mm 12mm 4mm;
+            @bottom-left { content: "{{ now()->format('n/j/Y') }}"; font: 9pt "Times New Roman", Times, serif; }
+            @bottom-right { content: "Halaman : " counter(page); font: 9pt "Times New Roman", Times, serif; }
+        }
+        @page :first {
+            @bottom-right { content: ""; }
         }
         * { box-sizing: border-box; }
-        body { margin: 0; color: #000; font: 8pt/1.25 "Times New Roman", serif; }
-        header { display: flex; justify-content: space-between; align-items: flex-start; }
-        header strong { text-align: center; font-size: 8.6pt; }
-        header small { font-size: 7pt; white-space: nowrap; }
-        .city { display: block; margin-top: 1mm; letter-spacing: .6mm; }
-        .details { width: fit-content; margin: 2mm auto 1mm; display: grid; grid-template-columns: auto auto; column-gap: 3mm; }
+        body { margin: 0; color: #000; font: 9pt/1.33 "Times New Roman", Times, serif; }
+        header { display: flex; justify-content: space-between; align-items: flex-start; padding-left: 1mm; padding-right: 12mm; }
+        header strong { text-align: center; font-size: 10.65pt; font-weight: bold; line-height: 1.45; }
+        header small { font-size: 9pt; white-space: nowrap; }
+        .city { display: block; letter-spacing: 1.2mm; }
+        .details {
+            margin: 1.5mm 0 1mm 73mm;
+            display: grid;
+            grid-template-columns: 16mm auto;
+            column-gap: 2mm;
+            line-height: 1.35;
+        }
         h1 { margin: 0; font: inherit; }
-        .sm { overflow-wrap: anywhere; }
-        table { width: 100%; table-layout: fixed; border-collapse: collapse; margin-top: 4mm; }
-        th, td { padding: 1.1mm .6mm; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
-        th { border-bottom: .25mm solid; vertical-align: bottom; }
+        .sm { margin-top: .5mm; overflow-wrap: anywhere; }
+        .page-header-num {
+            text-align: right;
+            margin-top: 2mm;
+            padding-right: 2mm;
+        }
+        .page-header-num span { display: inline-block; min-width: 14mm; text-align: right; }
+        table { width: 100%; table-layout: fixed; border-collapse: collapse; margin-top: .5mm; }
+        th, td { padding: 2mm 1mm 2mm 0; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+        th {
+            font-size: 9pt;
+            font-weight: bold;
+            padding: 0 1mm 1.5mm 0;
+            border-bottom: 1pt solid #000;
+            vertical-align: bottom;
+        }
+        tbody tr:first-child td { padding-top: 3.5mm; }
         tr, .closing { break-inside: avoid; }
-        .number { text-align: right; }
-        .calc { text-align: center; }
-        .total { text-align: right; margin: 1mm 0 6mm; }
-        .signatures { display: flex; text-align: center; }
-        .signatures > div { width: 45%; }
-        .signature-name { margin-top: 12mm; }
+        .number { text-align: right; padding-right: 1.5mm; }
+        .calc-cell {
+            display: grid;
+            grid-template-columns: 1fr 4mm 1fr 4mm;
+            column-gap: 1mm;
+            align-items: baseline;
+        }
+        .calc-num { text-align: right; }
+        .calc-op { text-align: center; }
+        .total-table { width: 100%; table-layout: fixed; border-collapse: collapse; margin-top: 1mm; }
+        .total-table td { padding: .5mm 1mm .5mm 0; vertical-align: top; }
+        .signatures { display: flex; margin-top: 11mm; padding-left: 22mm; }
+        .signatures > div { width: 80mm; text-align: left; }
+        .signature-name { margin-top: 19mm; padding-left: 4mm; }
         @media screen {
-            body { max-width: 8.5in; padding: 6mm 5mm; margin: auto; }
+            body { max-width: 8.5in; padding: 8mm 8mm 12mm 4mm; margin: auto; }
             nav { margin-bottom: 6mm; }
         }
         @media print { nav { display: none; } }
@@ -50,13 +80,14 @@
     </div>
     <div class="sm">Berdasarkan No. SM : {{ $items->pluck('no_sm')->filter()->unique()->implode(', ') }}</div>
     <div>Rincian collie dengan kode sbb :</div>
+    <div class="page-header-num">Halaman :<span>1</span></div>
     <table>
         <colgroup>
-            <col style="width:11%"><col style="width:10%"><col style="width:37%">
-            <col style="width:12%"><col style="width:18%"><col style="width:12%">
+            <col style="width:10.5%"><col style="width:9.5%"><col style="width:42%">
+            <col style="width:10%"><col style="width:16%"><col style="width:12%">
         </colgroup>
         <thead><tr>
-            <th>No. Collie</th><th>Kode</th><th>Nama Barang</th>
+            <th style="padding-left:1mm;">No. Collie</th><th>Kode</th><th>Nama Barang</th>
             <th class="number">Qty<br>(Box)</th><th></th><th class="number">Berat<br>(KG)</th>
         </tr></thead>
         <tbody>
@@ -64,14 +95,39 @@
             <tr>
                 <td>{{ $item['no_col'] }}</td><td>{{ $item['code'] }}</td><td>{{ $item['nama'] }}</td>
                 <td class="number">{{ number_format($item['qty']) }}</td>
-                <td class="calc">{{ number_format($item['qty1']) }} × {{ number_format($item['qty2']) }} =</td>
+                <td>
+                    <div class="calc-cell">
+                        <span class="calc-num">{{ number_format($item['qty1']) }}</span>
+                        <span class="calc-op">X</span>
+                        <span class="calc-num">{{ number_format($item['qty2']) }}</span>
+                        <span class="calc-op">=</span>
+                    </div>
+                </td>
                 <td class="number">{{ number_format($item['qtyr'], round($item['qtyr'], 1) == $item['qtyr'] ? 1 : 2) }}</td>
             </tr>
             @endforeach
         </tbody>
     </table>
     <section class="closing">
-        <div class="total">Jumlah &nbsp; {{ number_format($total_koli) }} &nbsp; Collie &nbsp; = &nbsp; {{ number_format($items->sum('qtyr'), 2) }}</div>
+        <table class="total-table">
+            <colgroup>
+                <col style="width:10.5%"><col style="width:9.5%"><col style="width:42%">
+                <col style="width:10%"><col style="width:16%"><col style="width:12%">
+            </colgroup>
+            <tr>
+                <td colspan="3"></td>
+                <td class="number">Jumlah</td>
+                <td>
+                    <div class="calc-cell">
+                        <span class="calc-num">{{ number_format($total_koli) }}</span>
+                        <span class="calc-op"></span>
+                        <span class="calc-num">Collie</span>
+                        <span class="calc-op">=</span>
+                    </div>
+                </td>
+                <td class="number">{{ number_format($items->sum('qtyr'), 2) }}</td>
+            </tr>
+        </table>
         <div class="signatures">
             <div>Yang Menerima :</div>
             <div>Yang Menyerahkan :<div class="signature-name">{{ auth()->user()->name }}</div></div>
