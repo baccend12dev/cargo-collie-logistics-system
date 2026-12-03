@@ -6,11 +6,11 @@
     <title>Cetak SPPB - {{ $header->no_sppb ?? $no_pl }}</title>
     <style>
         /* ============================================================== */
-        /* 1. UKURAN AREA BLANKO   16cm x 20cm (160mm x 200mm)            */
+        /* 1. UKURAN KERTAS LETTER (215.9mm x 279.4mm) SESUAI VB6/CR5     */
         /* ============================================================== */
         @page {
-            size: auto; /* Ukuran kertas mengikuti pilihan di dialog cetak. */
-            margin: 0; /* Margin 0 agar koordinat posisi presisi dengan blanko */
+            size: letter portrait;
+            margin: 0; /* Margin 0 agar koordinat posisi presisi dengan blanko pada kertas Letter */
         }
 
         * {
@@ -20,40 +20,38 @@
         }
 
         body {
-            font-family: Arial, "Helvetica Neue", Helvetica, sans-serif;
+            font-family: "Times New Roman", Times, serif;
             color: #000;
             background: #e2e8f0;
             margin: 0;
             padding: 20px 0;
-            font-size: 9.5pt;
+            font-size: 9pt;
             line-height: 1.25;
         }
 
-        /* Lembar Halaman Fisik 16cm x 20cm */
+        /* Lembar Halaman Letter (Area Blanko 16cm x 20cm berada di kiri atas) */
         .sppb-page {
-            width: 160mm;
-            height: 200mm;
-            max-height: 200mm;
+            width: 215.9mm;
+            height: 279.4mm;
+            max-height: 279.4mm;
             margin: 0 auto 20px auto;
-            padding: 7mm 6mm 5mm;
+            padding: 0;
             background: #fff;
             position: relative;
             box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
             overflow: hidden;
-            display: flex;
-            flex-direction: column;
-            justify-content: flex-start;
         }
 
         /* ============================================================== */
         /* 2. MODE CETAK: FORMULIR JADI (BLANKO) vs KERTAS POLOS (HVS)   */
         /* ============================================================== */
-        /* Default: Mode Blanko (Hanya Data yang dicetak) */
+        /* Default: Mode Blanko (Hanya Data yang dicetak, posisi absolut sesuai VB6) */
         body.mode-blanko .template-static {
-            visibility: hidden !important; /* Disembunyikan tapi tetap memakan ruang agar posisi data tidak geser */
+            visibility: hidden !important;
         }
-        body.mode-blanko .table-bordered th,
-        body.mode-blanko .table-bordered td {
+        body.mode-blanko .blanko-table-frame,
+        body.mode-blanko .blanko-table-frame th,
+        body.mode-blanko .blanko-table-frame td {
             border-color: transparent !important;
         }
 
@@ -61,227 +59,274 @@
         body.mode-hvs .template-static {
             visibility: visible !important;
         }
+        body.mode-hvs .data-note {
+            background: #fff;
+            padding: 0.5mm 1mm;
+        }
 
-        .sm-table tbody tr:first-child td {
-            border-top: 1px solid #000;
+        /* Panduan batas area blanko 16x20cm hanya di layar monitor */
+        .blanko-guide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 160mm;
+            height: 200mm;
+            border-right: 1px dashed #cbd5e1;
+            border-bottom: 1px dashed #cbd5e1;
+            pointer-events: none;
         }
 
         /* ============================================================== */
-        /* 3. SUSUNAN HEADER DOKUMEN                                      */
+        /* 3. ELEMEN TEMPLATE STATIS (HANYA TAMPIL SAAT MODE HVS)         */
         /* ============================================================== */
-        .header-section {
-            min-height: calc(66.45mm - 7mm);
-            flex-shrink: 0;
+        .form-code {
+            position: absolute;
+            top: 6mm;
+            left: 118mm;
+            width: 34mm;
+            text-align: right;
+            font-family: Arial, "Helvetica Neue", Helvetica, sans-serif;
+            font-size: 8pt;
         }
 
         .company-kop {
-            font-size: 10.5pt;
+            position: absolute;
+            top: 7mm;
+            left: 8mm;
+            font-family: Arial, "Helvetica Neue", Helvetica, sans-serif;
+            font-size: 10pt;
             font-style: italic;
             font-weight: bold;
             line-height: 1.2;
             text-transform: uppercase;
         }
-
         .company-kop div:last-child {
             letter-spacing: .6mm;
             text-decoration: underline;
         }
 
-        .form-code {
-            position: absolute;
-            top: 7mm;
-            right: 6mm;
-            font-size: 8pt;
-        }
-
         .doc-title {
+            position: absolute;
+            top: 25mm;
+            left: 8mm;
+            width: 144mm;
             text-align: center;
-            font-size: 13pt;
+            font-family: Arial, "Helvetica Neue", Helvetica, sans-serif;
+            font-size: 12pt;
             font-weight: bold;
             text-decoration: underline;
-            margin: 5mm 0 2lh;
-            line-height: 1.05;
             letter-spacing: 0.5px;
         }
 
-        .info-grid {
-            display: grid;
-            grid-template-columns: 88mm 60mm;
-            font-size: 9pt;
-            line-height: 1.25;
-            min-height: 22mm;
-        }
-
-        .info-row {
-            display: flex;
-            margin-bottom: 1mm;
-        }
-
-        .info-label {
-            width: 18mm;
+        .lbl-no {
+            position: absolute;
+            top: 43mm;
+            left: 8mm;
             font-weight: bold;
-            flex-shrink: 0;
         }
-
-        .info-val {
-            flex: 1;
-            word-break: break-word;
-        }
-
-        .date-label {
-            width: 16mm;
+        .lbl-kepada {
+            position: absolute;
+            top: 51.5mm;
+            left: 8mm;
             font-weight: bold;
-            flex-shrink: 0;
         }
-
-        .via-label {
-            width: 16mm;
+        .lbl-tanggal {
+            position: absolute;
+            top: 43mm;
+            left: 108mm;
             font-weight: bold;
-            flex-shrink: 0;
         }
 
-        .page-indicator {
-            text-align: right;
-            margin-top: 2mm;
-            padding-right: 2mm;
-            font-size: 8.5pt;
-        }
-
-        /* ============================================================== */
-        /* 4. TABEL SURAT MUAT (15 BARIS ISI)     */
-        /* ============================================================== */
-        .table-container {
-            flex: none;
-            margin: 5.2mm 0 0;
-        }
-
-        table.sm-table {
-            width: 100%;
+        /* Bingkai Tabel untuk Mode HVS */
+        .blanko-table-frame {
+            position: absolute;
+            top: 79mm;
+            left: 8mm;
+            width: 144mm;
             border-collapse: collapse;
             table-layout: fixed;
-            font-size: 9pt;
-            line-height: 1;
+            font-family: Arial, "Helvetica Neue", Helvetica, sans-serif;
+            font-size: 8.5pt;
         }
-
-        table.sm-table th {
-            height: 6mm;
-            padding: 0 .5mm;
+        .blanko-table-frame th {
+            height: 7mm;
+            padding: 0 1mm;
             text-align: center;
             font-weight: bold;
-            background: #fff;
             border: 1px solid #000;
         }
-
-        table.sm-table td {
-            height: 5.2mm; /* Tinggi presisi baris tabel */
-            max-height: 5.2mm;
-            padding: 0 1mm;
-            vertical-align: middle;
+        .blanko-table-frame td {
+            height: 77mm;
             border-left: 1px solid #000;
             border-right: 1px solid #000;
-            overflow: hidden;
-            white-space: nowrap;
-            text-overflow: ellipsis;
-        }
-
-        /* Baris Catatan Khusus di bawah list No SM */
-        table.sm-table .note-row td {
-            height: auto;
-            min-height: 5.2mm;
-            padding: 0.8mm 1.5mm;
-            white-space: normal;
-            vertical-align: top;
-        }
-
-        .col-note-cell {
-            font-size: 8pt;
-            font-weight: normal;
-            text-align: left;
-            line-height: 1.25;
-            letter-spacing: 0.1px;
-            word-break: break-word;
-        }
-
-        /* Garis bawah tabel hanya pada baris paling akhir tabel */
-        table.sm-table tr.last-row td {
             border-bottom: 1px solid #000;
         }
 
-        /* Lebar Kolom Presisi (Total 148mm = 160mm - margin 12mm) */
-        .col-no {
-            width: 10mm;
-            text-align: center;
-        }
-        .col-sm {
-            width: 58mm;
-            text-align: left;
-            font-weight: bold;
-        }
-        .col-tgl {
-            width: 28mm;
-            text-align: center;
-        }
-        .col-qty {
-            width: 26mm;
-            text-align: right;
-            font-weight: bold;
-        }
-        .col-berat {
-            width: 26mm;
-            text-align: right;
-            font-weight: bold;
-        }
-
-        /* ============================================================== */
-        /* 5. TANDA TANGAN & KETERANGAN BAWAH                             */
-        /* ============================================================== */
-        .bottom-section {
-            font-size: 8.5pt;
-            margin-top: 3mm;
-        }
-
-        .signatures-grid {
+        .sig-static-grid {
+            position: absolute;
+            top: 168mm;
+            left: 8mm;
+            width: 148mm;
             display: grid;
-            grid-template-columns: 50mm 48mm 50mm;
+            grid-template-columns: 52mm 54mm 40mm;
             text-align: center;
-            margin-bottom: 2mm;
+            font-family: Arial, "Helvetica Neue", Helvetica, sans-serif;
         }
-
         .sig-col-title {
             font-weight: bold;
-            font-size: 10pt;
-            margin-bottom: 13mm; /* Ruang tanda tangan / cap */
+            font-size: 9.5pt;
+            margin-bottom: 16mm;
         }
-
-        .sig-content {
-            font-weight: bold;
-            font-size: 9pt;
-            min-height: 4mm;
-        }
-
         .sig-line {
             width: 80%;
             margin: 0 auto 1mm auto;
             border-bottom: 1px solid #000;
         }
-
         .sig-subtext {
             font-size: 7.5pt;
         }
 
         .copy-note {
+            position: absolute;
+            top: 192mm;
+            left: 8mm;
+            font-family: Arial, "Helvetica Neue", Helvetica, sans-serif;
             font-size: 7.5pt;
-            margin-top: 1.5mm;
-            padding-top: 1mm;
-            text-align: left;
             color: #111;
         }
 
         /* ============================================================== */
-        /* 6. TOOLBAR KONTROL DI BROWSER                                  */
+        /* 4. KOORDINAT DATA PRESISI (MENGIKUTI OUTPUT CRYSTALREPORT5 VB) */
+        /* ============================================================== */
+        .data-field {
+            position: absolute;
+            font-family: "Times New Roman", Times, serif;
+            font-size: 9pt;
+            line-height: 4.23mm; /* 12pt */
+            font-weight: normal;
+            color: #000;
+        }
+
+        .data-no-sppb {
+            top: 43mm;
+            left: 21.2mm;
+            white-space: nowrap;
+        }
+
+        .data-tanggal {
+            top: 43mm;
+            left: 124.9mm;
+            white-space: nowrap;
+        }
+
+        .data-customer {
+            top: 51.5mm;
+            left: 27.5mm;
+            width: 85mm;
+        }
+        .data-customer-addr {
+            white-space: pre-line;
+        }
+
+        .data-via-label {
+            top: 64.2mm;
+            left: 91mm;
+            white-space: nowrap;
+        }
+        .data-via-val {
+            top: 64.2mm;
+            left: 99.5mm;
+            width: 55mm;
+            white-space: nowrap;
+        }
+
+        .data-halaman-label {
+            top: 70.5mm;
+            left: 110.1mm;
+            white-space: nowrap;
+        }
+        .data-halaman-val {
+            top: 70.5mm;
+            left: 132mm;
+            width: 14mm;
+            display: flex;
+            justify-content: space-between;
+            white-space: nowrap;
+        }
+
+        /* Baris Surat Muat (10 baris per halaman, jarak per baris 6.10mm / 17.3pt) */
+        .sm-row {
+            position: absolute;
+            left: 0;
+            width: 160mm;
+            height: 6.1mm;
+            font-family: "Times New Roman", Times, serif;
+            font-size: 9pt;
+            line-height: 4.23mm;
+            font-weight: normal;
+        }
+        .sm-cell {
+            position: absolute;
+            top: 0;
+            white-space: nowrap;
+            overflow: hidden;
+        }
+        .sm-col-no {
+            left: 10mm;
+            width: 6.8mm;
+            text-align: right;
+        }
+        .sm-col-sm {
+            left: 23.3mm;
+            width: 54mm;
+            text-align: left;
+        }
+        .sm-col-tgl {
+            left: 80.4mm;
+            width: 22mm;
+            text-align: left;
+        }
+        .sm-col-qty {
+            left: 101mm;
+            width: 17.5mm;
+            text-align: right;
+        }
+        .sm-col-berat {
+            left: 124mm;
+            width: 23.5mm;
+            text-align: right;
+        }
+
+        /* Catatan Khusus */
+        .data-note {
+            top: 151.7mm;
+            left: 23.3mm;
+            width: 124mm;
+            line-height: 4.23mm;
+            word-break: break-word;
+        }
+
+        /* Tanda Tangan Data (Supir / Nopol & Nama Pengirim) */
+        .data-angkutan {
+            top: 181.4mm;
+            left: 60mm;
+            width: 54mm;
+            text-align: center;
+            white-space: nowrap;
+        }
+        .data-pengirim {
+            top: 181.4mm;
+            left: 116mm;
+            width: 40mm;
+            text-align: center;
+            white-space: nowrap;
+        }
+
+        /* ============================================================== */
+        /* 5. TOOLBAR KONTROL DI BROWSER                                  */
         /* ============================================================== */
         .print-toolbar {
-            width: 160mm;
+            width: 215.9mm;
             margin: 0 auto 15px auto;
             background: #0f172a;
             color: #fff;
@@ -290,6 +335,7 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
+            font-family: Arial, "Helvetica Neue", Helvetica, sans-serif;
             font-size: 12px;
             box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
         }
@@ -327,7 +373,7 @@
         }
 
         /* ============================================================== */
-        /* 7. ATURAN CETAK (@media print)                                 */
+        /* 6. ATURAN CETAK (@media print)                                 */
         /* ============================================================== */
         @media print {
             .sppb-page + .sppb-page {
@@ -344,10 +390,10 @@
             .sppb-page {
                 box-shadow: none !important;
                 margin: 0 !important;
-                width: 160mm !important;
-                height: 200mm !important;
-                max-height: 200mm !important;
-                padding: 7mm 6mm 5mm !important;
+                width: 215.9mm !important;
+                height: 279.4mm !important;
+                max-height: 279.4mm !important;
+                padding: 0 !important;
             }
         }
     </style>
@@ -359,7 +405,7 @@
         <div style="display: flex; align-items: center; gap: 8px;">
             <span style="font-weight: bold; color: #38bdf8;">🖨️ Cetak SPPB</span>
             <span style="color: #64748b;">|</span>
-            <span>Area blanko: <strong>16 x 20 cm</strong> (Max 10 Baris/Lembar)</span>
+            <span>Kertas: <strong>Letter</strong> (Area blanko 16 x 20 cm, Max 10 Baris/Lembar)</span>
         </div>
 
         <div style="display: flex; align-items: center; gap: 10px;">
@@ -381,8 +427,6 @@
 
     @php
         $itemsPerPage = 10;
-        // Jumlah baris isi per lembar, termasuk baris kosong dan catatan.
-        $totalTableSlots = 15;
 
         // Jika list SM kosong, buat 1 halaman kosong agar blanko tetap terisi
         $pages = $smList->isNotEmpty() ? $smList->chunk($itemsPerPage) : collect([collect([])]);
@@ -396,13 +440,12 @@
         // Tanggal SPPB
         $tglSppbRaw = $header->tgl_sppb ?? $header->tgl_col;
         $tglSppbFormatted = !empty($tglSppbRaw)
-            ? (\Carbon\Carbon::parse($tglSppbRaw)->translatedFormat('d F Y'))
+            ? (\Carbon\Carbon::parse($tglSppbRaw)->format('d F Y'))
             : date('d F Y');
     @endphp
 
     @foreach($pages as $pageIndex => $pageItems)
     @php
-        $smCount = $pageItems->count();
         $isLastPage = ($pageIndex + 1 === $totalPages);
         $hasNote = ($isLastPage && !empty(trim($header->cat ?? '')));
     @endphp
@@ -411,163 +454,105 @@
     <!-- LEMBAR CETAK HALAMAN KE-{{ $pageIndex + 1 }} DARI {{ $totalPages }}              -->
     <!-- ============================================================== -->
     <div class="sppb-page">
+        <div class="blanko-guide no-print"></div>
 
-        <!-- HEADER SECTION -->
-        <div class="header-section">
-            <span class="form-code template-static">FM.LG.C-P.001.003.00</span>
-            <div class="company-kop template-static">
-                <div>PT. OTTO PHARMACEUTICAL INDUSTRIES</div>
-                <div>JL. DR. SETIABUDI Km. 12,1</div>
-                <div>BANDUNG</div>
+        <!-- ELEMEN STATIS FORMULIR (TERSEMBUNYI DI MODE BLANKO) -->
+        <span class="form-code template-static">FM.LG.C-P.001.003.00</span>
+        <div class="company-kop template-static">
+            <div>PT. OTTO PHARMACEUTICAL INDUSTRIES</div>
+            <div>JL. DR. SETIABUDI Km. 12,1</div>
+            <div>BANDUNG</div>
+        </div>
+        <div class="doc-title template-static">SURAT PENGANTAR PENGIRIMAN BARANG</div>
+        <span class="lbl-no template-static">No. :</span>
+        <span class="lbl-kepada template-static">Kepada :</span>
+        <span class="lbl-tanggal template-static">Tanggal :</span>
+
+        <table class="blanko-table-frame template-static">
+            <colgroup>
+                <col style="width:11mm"><col style="width:59mm"><col style="width:24mm">
+                <col style="width:22mm"><col style="width:28mm">
+            </colgroup>
+            <thead>
+                <tr>
+                    <th>No.</th>
+                    <th>Nomor Surat Muat</th>
+                    <th>Tanggal SM</th>
+                    <th>Jumlah Collie</th>
+                    <th>Berat (Kg)</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr><td></td><td></td><td></td><td></td><td></td></tr>
+            </tbody>
+        </table>
+
+        <div class="sig-static-grid template-static">
+            <div>
+                <div class="sig-col-title">PENERIMA</div>
+                <div class="sig-line"></div>
+                <div class="sig-subtext">Tanda Tangan & Cap Perusahaan</div>
             </div>
-
-            <div class="doc-title template-static">
-                SURAT PENGANTAR PENGIRIMAN BARANG
+            <div>
+                <div class="sig-col-title">ANGKUTAN</div>
             </div>
-
-            <div class="info-grid">
-                <!-- Kolom Kiri: No SPPB & Kepada -->
-                <div>
-                    <div class="info-row">
-                        <span class="info-label template-static">No. :</span>
-                        <span class="info-val" style="font-weight: bold; letter-spacing: 0.5px;">
-                            {{ $header->no_sppb ?? '' }}
-                        </span>
-                    </div>
-                    <div class="info-row" style="align-items: flex-start;">
-                        <span class="info-label template-static">Kepada :</span>
-                        <div class="info-val">
-                            <div style="font-weight: bold;">{{ $header->customer_name ?? 'PT. Mensa Bina Sukses' }}</div>
-                            <div style="white-space: pre-line; font-size: 8.5pt;">{{ $header->customer_address ?? 'Pulo Kambing II/26 Kawasan Industri Pulogadung Jakarta Timur' }}</div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Kolom Kanan: Tanggal, Via & Halaman -->
-                <div style="padding-left: 5mm;">
-                    <div class="info-row">
-                        <span class="date-label template-static">Tanggal :</span>
-                        <span class="info-val" style="font-weight: bold;">
-                            {{ $tglSppbFormatted }}
-                        </span>
-                    </div>
-                    <div class="info-row">
-                        <span class="via-label">Via :</span>
-                        <span class="info-val" style="font-weight: bold;">
-                            {{ $header->ekspedisi ?? 'Tunggal Jaya Expressindo' }}
-                        </span>
-                    </div>
-                    <div class="page-indicator">
-                        <span class="template-static">Halaman :</span> &nbsp;
-                        <strong>{{ $pageIndex + 1 }}</strong> / <strong>{{ $totalPages }}</strong>
-                    </div>
-                </div>
+            <div>
+                <div class="sig-col-title">PENGIRIM</div>
             </div>
         </div>
-
-        <!-- TABEL RINCIAN (15 BARIS ISI) -->
-        <div class="table-container">
-            <table class="sm-table table-bordered">
-                <thead>
-                    <tr class="template-static">
-                        <th class="col-no">No.</th>
-                        <th class="col-sm">Nomor Surat Muat</th>
-                        <th class="col-tgl">Tanggal SM</th>
-                        <th class="col-qty">Jumlah Collie</th>
-                        <th class="col-berat">Berat (Kg)</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <!-- 1. Baris Berisi Data SM (Maksimal 10 Baris per Halaman) -->
-                    @foreach($pageItems as $sm)
-                    @php 
-                        $isDocFirstRow = ($globalRowIndex === 1);
-                    @endphp
-                    <tr>
-                        <td class="col-no">{{ $globalRowIndex }}</td>
-                        <td class="col-sm">{{ $sm['no_sm'] }}</td>
-                        <td class="col-tgl">{{ $sm['tgl_sm'] }}</td>
-                        <!-- Total Koli tercetak pada baris ke-1 dokumen -->
-                        <td class="col-qty">
-                            @if($isDocFirstRow)
-                                {{ $totalCollieAll }}
-                            @endif
-                        </td>
-                        <!-- Total Berat tercetak pada baris ke-1 dokumen -->
-                        <td class="col-berat">
-                            @if($isDocFirstRow)
-                                {{ $totalBeratAll }}
-                            @endif
-                        </td>
-                    </tr>
-                    @php $globalRowIndex++; @endphp
-                    @endforeach
-
-                    @for($slot = $smCount + 1; $slot <= $totalTableSlots; $slot++)
-                        @if($hasNote && $slot === 13)
-                            @php
-                                $formattedNote = trim($header->cat);
-                                if (!str_starts_with($formattedNote, '*')) {
-                                    $formattedNote = '* ' . $formattedNote;
-                                }
-                            @endphp
-                            <tr class="note-row">
-                                <td class="col-no">&nbsp;</td>
-                                <td colspan="4" class="col-note-cell">{!! nl2br(e($formattedNote)) !!}</td>
-                            </tr>
-                        @else
-                            <tr class="empty-row {{ $slot === $totalTableSlots ? 'last-row' : '' }}">
-                                <td class="col-no">&nbsp;</td>
-                                <td class="col-sm">&nbsp;</td>
-                                <td class="col-tgl">&nbsp;</td>
-                                <td class="col-qty">&nbsp;</td>
-                                <td class="col-berat">&nbsp;</td>
-                            </tr>
-                        @endif
-                    @endfor
-                </tbody>
-            </table>
+        <div class="copy-note template-static">
+            Putih (2 Lembar) - Ekspedisi, Hijau - Distribusi. Biru - Akutansi Biaya, Kuning - Arsip
         </div>
 
-        <!-- BOTTOM SECTION (TANDA TANGAN & KETERANGAN) -->
-        <div class="bottom-section">
-            <div class="signatures-grid">
-                <!-- Kolom 1: Penerima -->
-                <div>
-                    <div class="sig-col-title template-static">PENERIMA</div>
-                    <div class="sig-content">
-                        <!-- Ruang tanda tangan / cap -->
-                    </div>
-                    <div class="sig-line template-static"></div>
-                    <div class="sig-subtext template-static">Tanda Tangan & Cap Perusahaan</div>
-                </div>
+        <!-- DATA CETAK PRESISI SESUAI CRYSTALREPORT5 (VB6) -->
+        <div class="data-field data-no-sppb">{{ $header->no_sppb ?? '' }}</div>
+        <div class="data-field data-tanggal">{{ $tglSppbFormatted }}</div>
 
-                <!-- Kolom 2: Angkutan -->
-                <div>
-                    <div class="sig-col-title template-static">ANGKUTAN</div>
-                    <div class="sig-content">
-                        {{ $header->supirnopol ?? '' }}
-                    </div>
-                    <div class="sig-line template-static" style="visibility: hidden;"></div>
-                    <div class="sig-subtext">&nbsp;</div>
-                </div>
-
-                <!-- Kolom 3: Pengirim (Menggunakan Nama User yang Sedang Login) -->
-                <div>
-                    <div class="sig-col-title template-static">PENGIRIM</div>
-                    <div class="sig-content">
-                        {{ auth()->user()->name ?? 'PENGIRIM' }}
-                    </div>
-                    <div class="sig-line template-static" style="visibility: hidden;"></div>
-                    <div class="sig-subtext">&nbsp;</div>
-                </div>
-            </div>
-
-            <!-- Catatan Tembusan Rangkap -->
-            <div class="copy-note template-static">
-                Putih (2 Lembar) - Ekspedisi, Hijau - Distribusi. Biru - Akutansi Biaya, Kuning - Arsip
-            </div>
+        <div class="data-field data-customer">
+            <div>{{ $header->customer_name ?? 'PT. Mensa Bina Sukses' }}</div>
+            <div class="data-customer-addr">{{ $header->customer_address ?? 'Pulo Kambing II/26 Kawasan Industri Pulogadung Jakarta Timur' }}</div>
         </div>
+
+        <div class="data-field data-via-label">Via</div>
+        <div class="data-field data-via-val">{{ $header->ekspedisi ?? 'Tunggal Jaya Expressindo' }}</div>
+
+        <div class="data-field data-halaman-label">Halaman :</div>
+        <div class="data-field data-halaman-val">
+            <span>{{ $pageIndex + 1 }}</span><span>/</span><span>{{ $totalPages }}</span>
+        </div>
+
+        <!-- BARIS DATA SURAT MUAT (MAX 10 BARIS PER HALAMAN) -->
+        @foreach($pageItems as $rowIdx => $sm)
+        @php
+            $isDocFirstRow = ($globalRowIndex === 1);
+            $rowTopMm = 87.85 + ($loop->index * 6.10);
+        @endphp
+        <div class="sm-row" style="top: {{ number_format($rowTopMm, 2, '.', '') }}mm;">
+            <span class="sm-cell sm-col-no">{{ $globalRowIndex }}</span>
+            <span class="sm-cell sm-col-sm">{{ $sm['no_sm'] }}</span>
+            <span class="sm-cell sm-col-tgl">{{ $sm['tgl_sm'] }}</span>
+            @if($isDocFirstRow)
+            <span class="sm-cell sm-col-qty">{{ $totalCollieAll }}</span>
+            <span class="sm-cell sm-col-berat">{{ $totalBeratAll }}</span>
+            @endif
+        </div>
+        @php $globalRowIndex++; @endphp
+        @endforeach
+
+        <!-- CATATAN KHUSUS -->
+        @if($hasNote)
+        @php
+            $formattedNote = trim($header->cat);
+            if (!str_starts_with($formattedNote, '*')) {
+                $formattedNote = '* ' . $formattedNote;
+            }
+        @endphp
+        <div class="data-field data-note">{!! nl2br(e($formattedNote)) !!}</div>
+        @endif
+
+        <!-- SUPIR / NOPOL & NAMA PENGIRIM -->
+        <div class="data-field data-angkutan">{{ $header->supirnopol ?? '' }}</div>
+        <div class="data-field data-pengirim">{{ auth()->user()->name ?? 'PENGIRIM' }}</div>
 
     </div>
     @endforeach
