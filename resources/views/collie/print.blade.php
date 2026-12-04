@@ -33,9 +33,12 @@
             margin-top: 1.5mm;
             padding-right: 2mm;
         }
+        td {
+            font-size: 10pt;
+        }
         .page-header-num span { display: inline-block; min-width: 14mm; text-align: right; }
         table { width: 100%; table-layout: fixed; border-collapse: collapse; margin-top: .5mm; }
-        th, td { padding: 1.2mm 1mm 1.2mm 0; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+        th, td { padding: 1mm 0mm 1mm 0; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
         th {
             font-size: 11pt;
             font-weight: bold;
@@ -45,7 +48,7 @@
         }
         tbody tr:first-child td { padding-top: 2.2mm; }
         tr, .closing { break-inside: avoid; }
-        .number { text-align: right; padding-right: 1.5mm; }
+        .number { text-align: right; padding-right: 1mm; }
         .calc-cell {
             display: grid;
             grid-template-columns: 1fr 4mm 1fr 4mm;
