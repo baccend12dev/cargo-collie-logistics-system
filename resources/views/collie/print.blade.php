@@ -7,22 +7,22 @@
         @page {
             size: letter portrait;
             margin: 8mm 8mm 12mm 4mm;
-            @bottom-left { content: "{{ now()->format('n/j/Y') }}"; font: 9pt "Times New Roman", Times, serif; }
-            @bottom-right { content: "Halaman : " counter(page); font: 9pt "Times New Roman", Times, serif; }
+            @bottom-left { content: "{{ now()->format('n/j/Y') }}"; font: 11pt "Times New Roman", Times, serif; }
+            @bottom-right { content: "Halaman : " counter(page); font: 11pt "Times New Roman", Times, serif; }
         }
         @page :first {
             @bottom-right { content: ""; }
         }
         * { box-sizing: border-box; }
-        body { margin: 0; color: #000; font: 9pt/1.33 "Times New Roman", Times, serif; }
+        body { margin: 0; color: #000; font: 11pt/1.33 "Times New Roman", Times, serif; }
         header { display: flex; justify-content: space-between; align-items: flex-start; padding-left: 1mm; padding-right: 12mm; }
-        header strong { text-align: center; font-size: 10.65pt; font-weight: bold; line-height: 1.45; }
-        header small { font-size: 9pt; white-space: nowrap; }
+        header strong { text-align: center; font-size: 12.65pt; font-weight: bold; line-height: 1.45; }
+        header small { font-size: 11pt; white-space: nowrap; }
         .city { display: block; letter-spacing: 1.2mm; }
         .details {
             margin: 1.5mm 0 1mm 73mm;
             display: grid;
-            grid-template-columns: 16mm auto;
+            grid-template-columns: 18mm auto;
             column-gap: 2mm;
             line-height: 1.35;
         }
@@ -37,7 +37,7 @@
         table { width: 100%; table-layout: fixed; border-collapse: collapse; margin-top: .5mm; }
         th, td { padding: 2mm 1mm 2mm 0; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
         th {
-            font-size: 9pt;
+            font-size: 11pt;
             font-weight: bold;
             padding: 0 1mm 1.5mm 0;
             border-bottom: 1pt solid #000;
